@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>おくすりすと</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Meiryo", "メイリオ", sans-serif;
+        }
+
+        body {
+            background-color: #034722; /* 背景の外側を濃い緑にしてスマホ画面を目立たせる */
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* スマホ風の画面枠（PC時は幅400px固定、スマホ時は100%全画面） */
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #0AD669;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page {
+            width: 100%;
+            height: 100%;
+            background-color: #0AD669;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 10px;
+            overflow-y: auto;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        /* ボタンのスタイル */
+        .btn-large {
+            width: 85%;
+            font-size: 22px;
+            font-weight: bold;
+            background-color: #A0EEE1;
+            color: #676E70;
+            border: 2px solid #7cbdb2;
+            padding: 18px 10px;
+            cursor: pointer;
+            border-radius: 12px;
+            box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-large:active {
+            box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.3);
+            transform: translateY(2px);
+        }
+
+        #my_button {
+            margin-top: 60px;
+        }
+
+        .btn-back {
+            font-size: 16px;
+            background-color: #A0EEE1;
+            color: #031A20;
+            border: 1px solid #7cbdb2;
+            padding: 10px 25px;
+            cursor: pointer;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        /* 表（Treeview風）のスタイル */
+        .table-container {
+            width: 100%;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            background-color: #ffffff;
+            border: 1px solid #999999;
+            box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.2);
+            overflow-x: auto; /* 横スクロール可能に */
+            border-radius: 6px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 14px;
+            color: #000000;
+            width: 100%;
+        }
+
+        th {
+            background-color: #e1e1e1;
+            border: 1px solid #d0d0d0;
+            font-weight: normal;
+            height: 35px;
+            padding: 0 4px;
+        }
+
+        td {
+            border: 1px solid #e5e5e5;
+            height: 40px;
+            padding: 0 4px;
+            white-space: nowrap;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #e8f0fe;
+        }
+
+        /* スマホ向け列幅指定 */
+        .table-p2 th, .table-p2 td,
+        .table-p3 th, .table-p3 td {
+            min-width: 60px;
+        }
+        
+        .table-p2 th:first-child, .table-p2 td:first-child,
+        .table-p3 th:first-child, .table-p3 td:first-child {
+            min-width: 75px;
+            font-weight: bold;
+            background-color: #f0f0f0;
+        }
+
+        /* Page4（飲んではいけない薬表）の列幅 */
+        .table-p4 th, .table-p4 td {
+            min-width: 110px;
+        }
+
+        .editable-cell {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .info-label {
+            font-size: 13px;
+            background-color: #02ffea;
+            color: #031A20;
+            padding: 6px 12px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        /* カスタムダイアログ（Tkinter simpledialog風） */
+        .dialog-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .dialog-box {
+            background-color: #f0f0f0;
+            border: 2px solid #0055ea;
+            width: 85%;
+            max-width: 300px;
+            padding: 15px;
+            box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+            font-size: 14px;
+            border-radius: 6px;
+        }
+
+        .dialog-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .dialog-prompt {
+            margin-bottom: 8px;
+        }
+
+        .dialog-input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #7f9db9;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .dialog-buttons button {
+            padding: 6px 16px;
+            min-width: 70px;
+            font-size: 14px;
+        }
+
+        /* スマホ画面表示時のフルスクリーン補正 */
+        @media (max-width: 480px) {
+            body {
+                background-color: #0AD669;
+            }
+            .app-container {
+                max-height: 100vh;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- PAGE 1 -->
+        <div id="page1" class="page active">
+            <button id="my_button" class="btn-large" onclick="button_clicked()">いつもの</button>
+            <button id="my_button2" class="btn-large" onclick="button_clicked2()">じぶんでにゅうりょく</button>
+            <button id="my_button3" class="btn-large" onclick="button_clicked3()">飲んではいけない薬</button>
+        </div>
+
+        <!-- PAGE 2 -->
+        <div id="page2" class="page">
+            <div class="table-container">
+                <table class="table-p2">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>月</th>
+                            <th>火</th>
+                            <th>水</th>
+                            <th>木</th>
+                            <th>金</th>
+                            <th>土</th>
+                            <th>日</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>朝食後</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                        </tr>
+                        <tr>
+                            <td>昼食後</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                        </tr>
+                        <tr>
+                            <td>夕食後</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                            <td>薬名</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-back" onclick="show_page1()">もどる</button>
+        </div>
+
+        <!-- PAGE 3 -->
+        <div id="page3" class="page">
+            <div class="table-container">
+                <table class="table-p3" id="tree3">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>月</th>
+                            <th>火</th>
+                            <th>水</th>
+                            <th>木</th>
+                            <th>金</th>
+                            <th>土</th>
+                            <th>日</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>朝食後</td>
+                            <td class="editable-cell" data-id="r0c1"></td>
+                            <td class="editable-cell" data-id="r0c2"></td>
+                            <td class="editable-cell" data-id="r0c3"></td>
+                            <td class="editable-cell" data-id="r0c4"></td>
+                            <td class="editable-cell" data-id="r0c5"></td>
+                            <td class="editable-cell" data-id="r0c6"></td>
+                            <td class="editable-cell" data-id="r0c7"></td>
+                        </tr>
+                        <tr>
+                            <td>昼食後</td>
+                            <td class="editable-cell" data-id="r1c1"></td>
+                            <td class="editable-cell" data-id="r1c2"></td>
+                            <td class="editable-cell" data-id="r1c3"></td>
+                            <td class="editable-cell" data-id="r1c4"></td>
+                            <td class="editable-cell" data-id="r1c5"></td>
+                            <td class="editable-cell" data-id="r1c6"></td>
+                            <td class="editable-cell" data-id="r1c7"></td>
+                        </tr>
+                        <tr>
+                            <td>夕食後</td>
+                            <td class="editable-cell" data-id="r2c1"></td>
+                            <td class="editable-cell" data-id="r2c2"></td>
+                            <td class="editable-cell" data-id="r2c3"></td>
+                            <td class="editable-cell" data-id="r2c4"></td>
+                            <td class="editable-cell" data-id="r2c5"></td>
+                            <td class="editable-cell" data-id="r2c6"></td>
+                            <td class="editable-cell" data-id="r2c7"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-label" style="background-color: #A0EEE1;">※ マスを押すと変更できるよ！</div>
+            <button class="btn-back" onclick="show_page1()">もどる</button>
+        </div>
+
+        <!-- PAGE 4（飲んではいけない薬画面） -->
+        <div id="page4" class="page">
+            <div class="table-container">
+                <table class="table-p4" id="tree4">
+                    <thead>
+                        <tr>
+                            <th>のんでいる薬</th>
+                            <th>飲めないもの</th>
+                            <th>理由・ちゅうい</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="editable-cell-p4" data-id="p4r0c0"></td>
+                            <td class="editable-cell-p4" data-id="p4r0c1"></td>
+                            <td class="editable-cell-p4" data-id="p4r0c2"></td>
+                        </tr>
+                        <tr>
+                            <td class="editable-cell-p4" data-id="p4r1c0"></td>
+                            <td class="editable-cell-p4" data-id="p4r1c1"></td>
+                            <td class="editable-cell-p4" data-id="p4r1c2"></td>
+                        </tr>
+                        <tr>
+                            <td class="editable-cell-p4" data-id="p4r2c0"></td>
+                            <td class="editable-cell-p4" data-id="p4r2c1"></td>
+                            <td class="editable-cell-p4" data-id="p4r2c2"></td>
+                        </tr>
+                        <tr>
+                            <td class="editable-cell-p4" data-id="p4r3c0"></td>
+                            <td class="editable-cell-p4" data-id="p4r3c1"></td>
+                            <td class="editable-cell-p4" data-id="p4r3c2"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-label">※ マスを押すと変更できるよ！</div>
+            <button class="btn-back" onclick="show_page1()">もどる</button>
+        </div>
+
+        <!-- Simpledialog 風モーダルダイアログ -->
+        <div id="dialogOverlay" class="dialog-overlay">
+            <div class="dialog-box">
+                <div class="dialog-title">きろく</div>
+                <div class="dialog-prompt">くすりのなまえを入力してね:</div>
+                <input type="text" id="dialogInput" class="dialog-input">
+                <div class="dialog-buttons">
+                    <button onclick="submitDialog()">OK</button>
+                    <button onclick="closeDialog()">キャンセル</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 切り替え用関数
+        function show_page1() {
+            console.log(1);
+            document.getElementById("page2").classList.remove("active");
+            document.getElementById("page3").classList.remove("active");
+            document.getElementById("page4").classList.remove("active");
+            document.getElementById("page1").classList.add("active");
+        }
+
+        function show_page2() {
+            console.log(2);
+            document.getElementById("page1").classList.remove("active");
+            document.getElementById("page3").classList.remove("active");
+            document.getElementById("page4").classList.remove("active");
+            document.getElementById("page2").classList.add("active");
+        }
+
+        function show_page3() {
+            console.log(3);
+            document.getElementById("page1").classList.remove("active");
+            document.getElementById("page2").classList.remove("active");
+            document.getElementById("page4").classList.remove("active");
+            document.getElementById("page3").classList.add("active");
+        }
+
+        function show_page4() {
+            console.log(4);
+            document.getElementById("page1").classList.remove("active");
+            document.getElementById("page2").classList.remove("active");
+            document.getElementById("page3").classList.remove("active");
+            document.getElementById("page4").classList.add("active");
+        }
+
+        function button_clicked() {
+            console.log("ぽちっとな");
+            show_page2();
+        }
+
+        function button_clicked2() {
+            console.log("ぽちっとなぁ");
+            show_page3();
+        }
+
+        function button_clicked3() {
+            console.log("ぽちっとな");
+            show_page4();
+        }
+
+        // --- 端末内（ローカルストレージ）への保存・読み込み処理 ---
+        const STORAGE_KEY = "yakuzai_table_data";
+        const STORAGE_KEY_P4 = "yakuzai_table_p4_data";
+
+        // ページ読み込み時に保存されたデータを復元する
+        function loadData() {
+            // Page 3 の読み込み
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                const dataObj = JSON.parse(savedData);
+                document.querySelectorAll("#tree3 .editable-cell").forEach(cell => {
+                    const id = cell.getAttribute("data-id");
+                    if (dataObj[id] !== undefined) {
+                        cell.textContent = dataObj[id];
+                    }
+                });
+            }
+
+            // Page 4 の読み込み
+            const savedDataP4 = localStorage.getItem(STORAGE_KEY_P4);
+            if (savedDataP4) {
+                const dataObjP4 = JSON.parse(savedDataP4);
+                document.querySelectorAll("#tree4 .editable-cell-p4").forEach(cell => {
+                    const id = cell.getAttribute("data-id");
+                    if (dataObjP4[id] !== undefined) {
+                        cell.textContent = dataObjP4[id];
+                    }
+                });
+            }
+        }
+
+        // 変更されたデータを保存する
+        function saveData() {
+            const dataObj = {};
+            document.querySelectorAll("#tree3 .editable-cell").forEach(cell => {
+                const id = cell.getAttribute("data-id");
+                dataObj[id] = cell.textContent;
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+        }
+
+        function saveDataP4() {
+            const dataObjP4 = {};
+            document.querySelectorAll("#tree4 .editable-cell-p4").forEach(cell => {
+                const id = cell.getAttribute("data-id");
+                dataObjP4[id] = cell.textContent;
+            });
+            localStorage.setItem(STORAGE_KEY_P4, JSON.stringify(dataObjP4));
+        }
+
+        // 起動時にデータを読み込む
+        window.addEventListener("DOMContentLoaded", loadData);
+
+        // タップ処理と入力ダイアログ
+        let targetCell = null;
+        let isPage4 = false;
+
+        document.querySelectorAll("#tree3 .editable-cell").forEach(cell => {
+            cell.addEventListener("click", function(event) {
+                targetCell = this;
+                isPage4 = false;
+                const input = document.getElementById("dialogInput");
+                input.value = this.textContent;
+                document.getElementById("dialogOverlay").style.display = "flex";
+                input.focus();
+                input.select();
+            });
+        });
+
+        document.querySelectorAll("#tree4 .editable-cell-p4").forEach(cell => {
+            cell.addEventListener("click", function(event) {
+                targetCell = this;
+                isPage4 = true;
+                const input = document.getElementById("dialogInput");
+                input.value = this.textContent;
+                document.getElementById("dialogOverlay").style.display = "flex";
+                input.focus();
+                input.select();
+            });
+        });
+
+        function submitDialog() {
+            if (targetCell) {
+                targetCell.textContent = document.getElementById("dialogInput").value;
+                if (isPage4) {
+                    saveDataP4(); // Page4の内容を保存！
+                } else {
+                    saveData(); // Page3の内容を保存！
+                }
+            }
+            closeDialog();
+        }
+
+        function closeDialog() {
+            document.getElementById("dialogOverlay").style.display = "none";
+            targetCell = null;
+        }
+
+        // EnterキーでOK、Escキーでキャンセル
+        document.getElementById("dialogInput").addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                submitDialog();
+            } else if (e.key === "Escape") {
+                closeDialog();
+            }
+        });
+    </script>
+</body>
+</html>
