@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>おくすりすと</title>
+    <title>おくすりすと2.0</title>
     <style>
         * {
             box-sizing: border-box;
@@ -35,6 +35,25 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+        }
+
+        /* 画面一番上の「次に飲むべき薬」バナー */
+        .next-dose-banner {
+            display: none;
+            width: 100%;
+            background-color: #FFF3A8;
+            color: #031A20;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            padding: 12px 10px;
+            border-bottom: 2px solid #7cbdb2;
+            flex-shrink: 0;
+            line-height: 1.4;
+        }
+
+        .next-dose-banner.visible {
+            display: block;
         }
 
         .page {
@@ -74,7 +93,7 @@
         }
 
         #my_button {
-            margin-top: 60px;
+            margin-top: 40px;
         }
 
         .btn-back {
@@ -138,7 +157,7 @@
         .table-p3 th, .table-p3 td {
             min-width: 60px;
         }
-        
+
         .table-p2 th:first-child, .table-p2 td:first-child,
         .table-p3 th:first-child, .table-p3 td:first-child {
             min-width: 75px;
@@ -165,6 +184,46 @@
             margin-bottom: 5px;
             border-radius: 6px;
             text-align: center;
+        }
+
+        /* Page5（あと何日・カレンダー）のスタイル */
+        .countdown-box {
+            width: 88%;
+            background-color: #ffffff;
+            border: 2px solid #7cbdb2;
+            border-radius: 12px;
+            padding: 20px 15px;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            color: #031A20;
+        }
+
+        .countdown-label {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .countdown-date {
+            width: 100%;
+            font-size: 18px;
+            padding: 10px;
+            border: 1px solid #7f9db9;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            text-align: center;
+            color: #031A20;
+        }
+
+        .countdown-result {
+            font-size: 26px;
+            font-weight: bold;
+            background-color: #A0EEE1;
+            padding: 16px 10px;
+            border-radius: 10px;
+            color: #031A20;
         }
 
         /* カスタムダイアログ（Tkinter simpledialog風） */
@@ -238,17 +297,20 @@
 <body>
 
     <div class="app-container">
+        <div id="nextDoseBanner" class="next-dose-banner"></div>
+
         <!-- PAGE 1 -->
         <div id="page1" class="page active">
             <button id="my_button" class="btn-large" onclick="button_clicked()">いつもの</button>
             <button id="my_button2" class="btn-large" onclick="button_clicked2()">じぶんでにゅうりょく</button>
             <button id="my_button3" class="btn-large" onclick="button_clicked3()">飲んではいけない薬</button>
+            <button id="my_button4" class="btn-large" onclick="button_clicked4()">あと何日</button>
         </div>
 
         <!-- PAGE 2 -->
         <div id="page2" class="page">
             <div class="table-container">
-                <table class="table-p2">
+                <table class="table-p2" id="tree2">
                     <thead>
                         <tr>
                             <th></th>
@@ -263,38 +325,69 @@
                     </thead>
                     <tbody>
                         <tr>
+                            <td>朝食前</td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0_pre_c1"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0_pre_c2"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0_pre_c3"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0_pre_c4"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0_pre_c5"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0_pre_c6"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0_pre_c7"></td>
+                        </tr>
+                        <tr>
                             <td>朝食後</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0c1"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0c2"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0c3"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0c4"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0c5"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0c6"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r0c7"></td>
+                        </tr>
+                        <tr>
+                            <td>昼食前</td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1_pre_c1"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1_pre_c2"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1_pre_c3"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1_pre_c4"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1_pre_c5"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1_pre_c6"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1_pre_c7"></td>
                         </tr>
                         <tr>
                             <td>昼食後</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1c1"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1c2"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1c3"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1c4"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1c5"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1c6"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r1c7"></td>
+                        </tr>
+                        <tr>
+                            <td>夕食前</td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2_pre_c1"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2_pre_c2"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2_pre_c3"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2_pre_c4"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2_pre_c5"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2_pre_c6"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2_pre_c7"></td>
                         </tr>
                         <tr>
                             <td>夕食後</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
-                            <td>薬名</td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2c1"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2c2"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2c3"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2c4"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2c5"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2c6"></td>
+                            <td class="editable-cell editable-cell-p2" data-id="p2r2c7"></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
+            <div class="info-label" style="background-color: #A0EEE1;">※ マスを押すと変更できるよ！</div>
             <button class="btn-back" onclick="show_page1()">もどる</button>
         </div>
 
@@ -316,6 +409,16 @@
                     </thead>
                     <tbody>
                         <tr>
+                            <td>朝食前</td>
+                            <td class="editable-cell" data-id="r0_pre_c1"></td>
+                            <td class="editable-cell" data-id="r0_pre_c2"></td>
+                            <td class="editable-cell" data-id="r0_pre_c3"></td>
+                            <td class="editable-cell" data-id="r0_pre_c4"></td>
+                            <td class="editable-cell" data-id="r0_pre_c5"></td>
+                            <td class="editable-cell" data-id="r0_pre_c6"></td>
+                            <td class="editable-cell" data-id="r0_pre_c7"></td>
+                        </tr>
+                        <tr>
                             <td>朝食後</td>
                             <td class="editable-cell" data-id="r0c1"></td>
                             <td class="editable-cell" data-id="r0c2"></td>
@@ -326,6 +429,16 @@
                             <td class="editable-cell" data-id="r0c7"></td>
                         </tr>
                         <tr>
+                            <td>昼食前</td>
+                            <td class="editable-cell" data-id="r1_pre_c1"></td>
+                            <td class="editable-cell" data-id="r1_pre_c2"></td>
+                            <td class="editable-cell" data-id="r1_pre_c3"></td>
+                            <td class="editable-cell" data-id="r1_pre_c4"></td>
+                            <td class="editable-cell" data-id="r1_pre_c5"></td>
+                            <td class="editable-cell" data-id="r1_pre_c6"></td>
+                            <td class="editable-cell" data-id="r1_pre_c7"></td>
+                        </tr>
+                        <tr>
                             <td>昼食後</td>
                             <td class="editable-cell" data-id="r1c1"></td>
                             <td class="editable-cell" data-id="r1c2"></td>
@@ -334,6 +447,16 @@
                             <td class="editable-cell" data-id="r1c5"></td>
                             <td class="editable-cell" data-id="r1c6"></td>
                             <td class="editable-cell" data-id="r1c7"></td>
+                        </tr>
+                        <tr>
+                            <td>夕食前</td>
+                            <td class="editable-cell" data-id="r2_pre_c1"></td>
+                            <td class="editable-cell" data-id="r2_pre_c2"></td>
+                            <td class="editable-cell" data-id="r2_pre_c3"></td>
+                            <td class="editable-cell" data-id="r2_pre_c4"></td>
+                            <td class="editable-cell" data-id="r2_pre_c5"></td>
+                            <td class="editable-cell" data-id="r2_pre_c6"></td>
+                            <td class="editable-cell" data-id="r2_pre_c7"></td>
                         </tr>
                         <tr>
                             <td>夕食後</td>
@@ -391,6 +514,17 @@
             <button class="btn-back" onclick="show_page1()">もどる</button>
         </div>
 
+        <!-- PAGE 5（あと何日・カレンダー画面） -->
+        <div id="page5" class="page">
+            <div class="countdown-box">
+                <div class="countdown-label">病院に行く日を選んでね</div>
+                <input type="date" id="hospitalDateInput" class="countdown-date">
+                <div id="countdownResult" class="countdown-result">日付を選んでね</div>
+            </div>
+            <div class="info-label" style="background-color: #A0EEE1;">※ 選んだ日付は端末に保存されるよ！</div>
+            <button class="btn-back" onclick="show_page1()">もどる</button>
+        </div>
+
         <!-- Simpledialog 風モーダルダイアログ -->
         <div id="dialogOverlay" class="dialog-overlay">
             <div class="dialog-box">
@@ -412,6 +546,7 @@
             document.getElementById("page2").classList.remove("active");
             document.getElementById("page3").classList.remove("active");
             document.getElementById("page4").classList.remove("active");
+            document.getElementById("page5").classList.remove("active");
             document.getElementById("page1").classList.add("active");
         }
 
@@ -420,6 +555,7 @@
             document.getElementById("page1").classList.remove("active");
             document.getElementById("page3").classList.remove("active");
             document.getElementById("page4").classList.remove("active");
+            document.getElementById("page5").classList.remove("active");
             document.getElementById("page2").classList.add("active");
         }
 
@@ -428,6 +564,7 @@
             document.getElementById("page1").classList.remove("active");
             document.getElementById("page2").classList.remove("active");
             document.getElementById("page4").classList.remove("active");
+            document.getElementById("page5").classList.remove("active");
             document.getElementById("page3").classList.add("active");
         }
 
@@ -436,7 +573,18 @@
             document.getElementById("page1").classList.remove("active");
             document.getElementById("page2").classList.remove("active");
             document.getElementById("page3").classList.remove("active");
+            document.getElementById("page5").classList.remove("active");
             document.getElementById("page4").classList.add("active");
+        }
+
+        function show_page5() {
+            console.log(5);
+            document.getElementById("page1").classList.remove("active");
+            document.getElementById("page2").classList.remove("active");
+            document.getElementById("page3").classList.remove("active");
+            document.getElementById("page4").classList.remove("active");
+            document.getElementById("page5").classList.add("active");
+            updateCountdown();
         }
 
         function button_clicked() {
@@ -454,12 +602,31 @@
             show_page4();
         }
 
+        function button_clicked4() {
+            console.log("ぽちっとな（あと何日）");
+            show_page5();
+        }
+
         // --- 端末内（ローカルストレージ）への保存・読み込み処理 ---
+        const STORAGE_KEY_P2 = "yakuzai_table_p2_data";
         const STORAGE_KEY = "yakuzai_table_data";
         const STORAGE_KEY_P4 = "yakuzai_table_p4_data";
+        const STORAGE_KEY_HOSPITAL_DATE = "yakuzai_hospital_date";
 
         // ページ読み込み時に保存されたデータを復元する
         function loadData() {
+            // Page 2 の読み込み
+            const savedDataP2 = localStorage.getItem(STORAGE_KEY_P2);
+            if (savedDataP2) {
+                const dataObjP2 = JSON.parse(savedDataP2);
+                document.querySelectorAll("#tree2 .editable-cell-p2").forEach(cell => {
+                    const id = cell.getAttribute("data-id");
+                    if (dataObjP2[id] !== undefined) {
+                        cell.textContent = dataObjP2[id];
+                    }
+                });
+            }
+
             // Page 3 の読み込み
             const savedData = localStorage.getItem(STORAGE_KEY);
             if (savedData) {
@@ -483,9 +650,27 @@
                     }
                 });
             }
+
+            // Page 5（病院の日付）の読み込み
+            const savedDate = localStorage.getItem(STORAGE_KEY_HOSPITAL_DATE);
+            const dateInput = document.getElementById("hospitalDateInput");
+            if (savedDate && dateInput) {
+                dateInput.value = savedDate;
+            }
+            updateCountdown();
+            updateNextDoseBanner();
         }
 
         // 変更されたデータを保存する
+        function saveDataP2() {
+            const dataObjP2 = {};
+            document.querySelectorAll("#tree2 .editable-cell-p2").forEach(cell => {
+                const id = cell.getAttribute("data-id");
+                dataObjP2[id] = cell.textContent;
+            });
+            localStorage.setItem(STORAGE_KEY_P2, JSON.stringify(dataObjP2));
+        }
+
         function saveData() {
             const dataObj = {};
             document.querySelectorAll("#tree3 .editable-cell").forEach(cell => {
@@ -504,17 +689,164 @@
             localStorage.setItem(STORAGE_KEY_P4, JSON.stringify(dataObjP4));
         }
 
+        function saveHospitalDate(dateStr) {
+            localStorage.setItem(STORAGE_KEY_HOSPITAL_DATE, dateStr);
+        }
+
+        // --- 次に飲むべき薬のバナー更新 ---
+        const DOSE_ORDER = ["朝食前", "朝食後", "昼食前", "昼食後", "夕食前", "夕食後"];
+        const DAY_LABELS = ["月", "火", "水", "木", "金", "土", "日"];
+        const DAY_INDEX_MAP = { 0: 6, 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5 }; // Date.getDay() -> 月(0)..日(6)
+
+        function hasAnyMedicine(tableSelector) {
+            return Array.from(document.querySelectorAll(`${tableSelector} tbody td[data-id]`))
+                .some(cell => cell.textContent.trim() !== "");
+        }
+
+        function getTimeSlotCandidates(hour) {
+            if (hour >= 3 && hour <= 10) {
+                return ["朝食前", "朝食後"];
+            }
+            if (hour >= 11 && hour <= 15) {
+                return ["昼食前", "昼食後"];
+            }
+            return ["夕食前", "夕食後"]; // 16〜23時、0〜2時
+        }
+
+        function getRowMedicinesByDay(tableSelector, label, dayIdx) {
+            const row = Array.from(document.querySelectorAll(`${tableSelector} tbody tr`))
+                .find(r => r.cells[0] && r.cells[0].textContent.trim() === label);
+            if (!row) return [];
+            const cell = row.cells[dayIdx + 1]; // 0列目は時間帯ラベル
+            if (!cell) return [];
+            const val = cell.textContent.trim();
+            return val ? [val] : [];
+        }
+
+        function findNextDoseFromTable(tableSelector, startDayIdx, hour) {
+            const candidates = getTimeSlotCandidates(hour);
+            const startSlotIdx = DOSE_ORDER.indexOf(candidates[0]);
+            const orderedLabels = [
+                ...candidates,
+                ...DOSE_ORDER.filter(label => !candidates.includes(label))
+            ];
+
+            // 1. 今日の時間帯候補から順に探す
+            for (const label of candidates) {
+                const meds = getRowMedicinesByDay(tableSelector, label, startDayIdx);
+                if (meds.length > 0) {
+                    return { dayIdx: startDayIdx, label, meds };
+                }
+            }
+
+            // 2. 今日の残りの時間帯（または次の時間帯）から探す
+            for (let offset = 1; offset < DOSE_ORDER.length; offset++) {
+                const label = DOSE_ORDER[(startSlotIdx + offset) % DOSE_ORDER.length];
+                const meds = getRowMedicinesByDay(tableSelector, label, startDayIdx);
+                if (meds.length > 0) {
+                    return { dayIdx: startDayIdx, label, meds };
+                }
+            }
+
+            // 3. 明日以降（〜1週間後）の曜日から、最初に薬が入っているものを1つ探す
+            for (let dayOffset = 1; dayOffset < 7; dayOffset++) {
+                const dayIdx = (startDayIdx + dayOffset) % 7;
+                for (const label of orderedLabels) {
+                    const meds = getRowMedicinesByDay(tableSelector, label, dayIdx);
+                    if (meds.length > 0) {
+                        return { dayIdx, label, meds };
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        function updateNextDoseBanner() {
+            const banner = document.getElementById("nextDoseBanner");
+            if (!banner) return;
+
+            const activeSelector = hasAnyMedicine("#tree3") ? "#tree3" : (hasAnyMedicine("#tree2") ? "#tree2" : null);
+            if (!activeSelector) {
+                banner.textContent = "";
+                banner.classList.remove("visible");
+                return;
+            }
+
+            const now = new Date();
+            const startDayIdx = DAY_INDEX_MAP[now.getDay()];
+            const next = findNextDoseFromTable(activeSelector, startDayIdx, now.getHours());
+
+            if (!next) {
+                banner.textContent = "";
+                banner.classList.remove("visible");
+                return;
+            }
+
+            const dayPrefix = next.dayIdx === startDayIdx ? "" : DAY_LABELS[next.dayIdx] + "曜 ";
+            banner.textContent = "次は" + dayPrefix + next.label + "（" + next.meds.join("、") + "）";
+            banner.classList.add("visible");
+        }
+
+        function updateCountdown() {
+            const dateInput = document.getElementById("hospitalDateInput");
+            const resultEl = document.getElementById("countdownResult");
+            if (!dateInput || !resultEl) return;
+
+            const val = dateInput.value;
+            if (!val) {
+                resultEl.textContent = "日付を選んでね";
+                return;
+            }
+
+            const parts = val.split("-");
+            const targetDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            const diffMs = targetDate.getTime() - today.getTime();
+            const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+            if (diffDays > 0) {
+                resultEl.textContent = "病院まであと " + diffDays + " 日";
+            } else if (diffDays === 0) {
+                resultEl.textContent = "今日が病院の日！";
+            } else {
+                resultEl.textContent = "病院の日から " + Math.abs(diffDays) + " 日すぎたよ";
+            }
+        }
+
+        const hospitalDateInput = document.getElementById("hospitalDateInput");
+        if (hospitalDateInput) {
+            hospitalDateInput.addEventListener("change", function() {
+                saveHospitalDate(this.value);
+                updateCountdown();
+            });
+        }
+
         // 起動時にデータを読み込む
         window.addEventListener("DOMContentLoaded", loadData);
 
         // タップ処理と入力ダイアログ
         let targetCell = null;
-        let isPage4 = false;
+        let saveMode = "p3";
+
+        document.querySelectorAll("#tree2 .editable-cell-p2").forEach(cell => {
+            cell.addEventListener("click", function() {
+                targetCell = this;
+                saveMode = "p2";
+                const input = document.getElementById("dialogInput");
+                input.value = this.textContent;
+                document.getElementById("dialogOverlay").style.display = "flex";
+                input.focus();
+                input.select();
+            });
+        });
 
         document.querySelectorAll("#tree3 .editable-cell").forEach(cell => {
-            cell.addEventListener("click", function(event) {
+            cell.addEventListener("click", function() {
                 targetCell = this;
-                isPage4 = false;
+                saveMode = "p3";
                 const input = document.getElementById("dialogInput");
                 input.value = this.textContent;
                 document.getElementById("dialogOverlay").style.display = "flex";
@@ -524,9 +856,9 @@
         });
 
         document.querySelectorAll("#tree4 .editable-cell-p4").forEach(cell => {
-            cell.addEventListener("click", function(event) {
+            cell.addEventListener("click", function() {
                 targetCell = this;
-                isPage4 = true;
+                saveMode = "p4";
                 const input = document.getElementById("dialogInput");
                 input.value = this.textContent;
                 document.getElementById("dialogOverlay").style.display = "flex";
@@ -538,10 +870,14 @@
         function submitDialog() {
             if (targetCell) {
                 targetCell.textContent = document.getElementById("dialogInput").value;
-                if (isPage4) {
-                    saveDataP4(); // Page4の内容を保存！
+                if (saveMode === "p2") {
+                    saveDataP2();
+                    updateNextDoseBanner();
+                } else if (saveMode === "p4") {
+                    saveDataP4();
                 } else {
-                    saveData(); // Page3の内容を保存！
+                    saveData();
+                    updateNextDoseBanner();
                 }
             }
             closeDialog();
