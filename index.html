@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>おくすりすと2.0</title>
+    <title>おくすりすと3.0</title>
     <style>
         * {
             box-sizing: border-box;
@@ -13,7 +13,7 @@
         }
 
         body {
-            background-color: #034722; /* 背景の外側を濃い緑にしてスマホ画面を目立たせる */
+            background-color: #034722;
             width: 100vw;
             height: 100vh;
             display: flex;
@@ -22,7 +22,6 @@
             overflow: hidden;
         }
 
-        /* スマホ風の画面枠（PC時は幅400px固定、スマホ時は100%全画面） */
         .app-container {
             width: 100%;
             max-width: 420px;
@@ -37,7 +36,6 @@
             flex-direction: column;
         }
 
-        /* 画面一番上の「次に飲むべき薬」バナー */
         .next-dose-banner {
             display: none;
             width: 100%;
@@ -46,14 +44,36 @@
             font-size: 16px;
             font-weight: bold;
             text-align: center;
-            padding: 12px 10px;
+            padding: 12px 12px;
             border-bottom: 2px solid #7cbdb2;
             flex-shrink: 0;
             line-height: 1.4;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
         }
 
         .next-dose-banner.visible {
-            display: block;
+            display: flex;
+        }
+
+        .next-dose-check-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            background-color: #ffffff;
+            border: 1px solid #7cbdb2;
+            border-radius: 6px;
+            padding: 3px 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .next-dose-check-wrap input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
         }
 
         .page {
@@ -71,7 +91,6 @@
             display: flex;
         }
 
-        /* ボタンのスタイル */
         .btn-large {
             width: 85%;
             font-size: 22px;
@@ -79,12 +98,12 @@
             background-color: #A0EEE1;
             color: #676E70;
             border: 2px solid #7cbdb2;
-            padding: 18px 10px;
+            padding: 16px 10px;
             cursor: pointer;
             border-radius: 12px;
             box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.2);
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 18px;
         }
 
         .btn-large:active {
@@ -93,7 +112,7 @@
         }
 
         #my_button {
-            margin-top: 40px;
+            margin-top: 25px;
         }
 
         .btn-back {
@@ -108,7 +127,6 @@
             font-weight: bold;
         }
 
-        /* 表（Treeview風）のスタイル */
         .table-container {
             width: 100%;
             margin-top: 15px;
@@ -116,7 +134,7 @@
             background-color: #ffffff;
             border: 1px solid #999999;
             box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.2);
-            overflow-x: auto; /* 横スクロール可能に */
+            overflow-x: auto;
             border-radius: 6px;
             -webkit-overflow-scrolling: touch;
         }
@@ -152,7 +170,6 @@
             background-color: #e8f0fe;
         }
 
-        /* スマホ向け列幅指定 */
         .table-p2 th, .table-p2 td,
         .table-p3 th, .table-p3 td {
             min-width: 60px;
@@ -165,7 +182,6 @@
             background-color: #f0f0f0;
         }
 
-        /* Page4（飲んではいけない薬表）の列幅 */
         .table-p4 th, .table-p4 td {
             min-width: 110px;
         }
@@ -186,7 +202,6 @@
             text-align: center;
         }
 
-        /* Page5（あと何日・カレンダー）のスタイル */
         .countdown-box {
             width: 88%;
             background-color: #ffffff;
@@ -226,7 +241,74 @@
             color: #031A20;
         }
 
-        /* カスタムダイアログ（Tkinter simpledialog風） */
+        /* Page6（最近の薬の履歴）のスタイル */
+        .recent-list {
+            width: 92%;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .recent-item {
+            background-color: #ffffff;
+            border: 2px solid #7cbdb2;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.15);
+            color: #031A20;
+        }
+
+        .recent-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            text-align: left;
+        }
+
+        .recent-meta {
+            font-size: 12px;
+            color: #555555;
+        }
+
+        .recent-meds {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .recent-status {
+            font-size: 13px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 20px;
+            flex-shrink: 0;
+        }
+
+        .recent-status.done {
+            background-color: #0AD669;
+            color: #ffffff;
+        }
+
+        .recent-status.pending {
+            background-color: #FFF3A8;
+            color: #031A20;
+            border: 1px solid #d4c055;
+        }
+
+        .recent-empty {
+            background-color: #ffffff;
+            border: 2px dashed #7cbdb2;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: #555555;
+            font-size: 15px;
+        }
+
         .dialog-overlay {
             display: none;
             position: absolute;
@@ -281,7 +363,6 @@
             font-size: 14px;
         }
 
-        /* スマホ画面表示時のフルスクリーン補正 */
         @media (max-width: 480px) {
             body {
                 background-color: #0AD669;
@@ -297,7 +378,13 @@
 <body>
 
     <div class="app-container">
-        <div id="nextDoseBanner" class="next-dose-banner"></div>
+        <div id="nextDoseBanner" class="next-dose-banner">
+            <span id="nextDoseText"></span>
+            <label class="next-dose-check-wrap">
+                <input type="checkbox" id="nextDoseCheck">
+                <span>飲んだ</span>
+            </label>
+        </div>
 
         <!-- PAGE 1 -->
         <div id="page1" class="page active">
@@ -305,6 +392,7 @@
             <button id="my_button2" class="btn-large" onclick="button_clicked2()">じぶんでにゅうりょく</button>
             <button id="my_button3" class="btn-large" onclick="button_clicked3()">飲んではいけない薬</button>
             <button id="my_button4" class="btn-large" onclick="button_clicked4()">あと何日</button>
+            <button id="my_button5" class="btn-large" onclick="button_clicked5()">最近の薬の履歴</button>
         </div>
 
         <!-- PAGE 2 -->
@@ -475,7 +563,7 @@
             <button class="btn-back" onclick="show_page1()">もどる</button>
         </div>
 
-        <!-- PAGE 4（飲んではいけない薬画面） -->
+        <!-- PAGE 4 -->
         <div id="page4" class="page">
             <div class="table-container">
                 <table class="table-p4" id="tree4">
@@ -514,7 +602,7 @@
             <button class="btn-back" onclick="show_page1()">もどる</button>
         </div>
 
-        <!-- PAGE 5（あと何日・カレンダー画面） -->
+        <!-- PAGE 5 -->
         <div id="page5" class="page">
             <div class="countdown-box">
                 <div class="countdown-label">病院に行く日を選んでね</div>
@@ -525,7 +613,14 @@
             <button class="btn-back" onclick="show_page1()">もどる</button>
         </div>
 
-        <!-- Simpledialog 風モーダルダイアログ -->
+        <!-- PAGE 6（最近の薬の履歴） -->
+        <div id="page6" class="page">
+            <div class="info-label" style="background-color: #A0EEE1; font-weight: bold;">最近5件の薬のきろく</div>
+            <div id="recentDoseList" class="recent-list"></div>
+            <button class="btn-back" onclick="show_page1()">もどる</button>
+        </div>
+
+        <!-- ダイアログ -->
         <div id="dialogOverlay" class="dialog-overlay">
             <div class="dialog-box">
                 <div class="dialog-title">きろく</div>
@@ -540,133 +635,71 @@
     </div>
 
     <script>
-        // 切り替え用関数
-        function show_page1() {
-            console.log(1);
-            document.getElementById("page2").classList.remove("active");
-            document.getElementById("page3").classList.remove("active");
-            document.getElementById("page4").classList.remove("active");
-            document.getElementById("page5").classList.remove("active");
-            document.getElementById("page1").classList.add("active");
+        function hideAllPages() {
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
         }
 
-        function show_page2() {
-            console.log(2);
-            document.getElementById("page1").classList.remove("active");
-            document.getElementById("page3").classList.remove("active");
-            document.getElementById("page4").classList.remove("active");
-            document.getElementById("page5").classList.remove("active");
-            document.getElementById("page2").classList.add("active");
-        }
+        function show_page1() { hideAllPages(); document.getElementById("page1").classList.add("active"); }
+        function show_page2() { hideAllPages(); document.getElementById("page2").classList.add("active"); }
+        function show_page3() { hideAllPages(); document.getElementById("page3").classList.add("active"); }
+        function show_page4() { hideAllPages(); document.getElementById("page4").classList.add("active"); }
+        function show_page5() { hideAllPages(); document.getElementById("page5").classList.add("active"); updateCountdown(); }
+        function show_page6() { hideAllPages(); document.getElementById("page6").classList.add("active"); renderRecentDoses(); }
 
-        function show_page3() {
-            console.log(3);
-            document.getElementById("page1").classList.remove("active");
-            document.getElementById("page2").classList.remove("active");
-            document.getElementById("page4").classList.remove("active");
-            document.getElementById("page5").classList.remove("active");
-            document.getElementById("page3").classList.add("active");
-        }
+        function button_clicked() { show_page2(); }
+        function button_clicked2() { show_page3(); }
+        function button_clicked3() { show_page4(); }
+        function button_clicked4() { show_page5(); }
+        function button_clicked5() { show_page6(); }
 
-        function show_page4() {
-            console.log(4);
-            document.getElementById("page1").classList.remove("active");
-            document.getElementById("page2").classList.remove("active");
-            document.getElementById("page3").classList.remove("active");
-            document.getElementById("page5").classList.remove("active");
-            document.getElementById("page4").classList.add("active");
-        }
-
-        function show_page5() {
-            console.log(5);
-            document.getElementById("page1").classList.remove("active");
-            document.getElementById("page2").classList.remove("active");
-            document.getElementById("page3").classList.remove("active");
-            document.getElementById("page4").classList.remove("active");
-            document.getElementById("page5").classList.add("active");
-            updateCountdown();
-        }
-
-        function button_clicked() {
-            console.log("ぽちっとな");
-            show_page2();
-        }
-
-        function button_clicked2() {
-            console.log("ぽちっとなぁ");
-            show_page3();
-        }
-
-        function button_clicked3() {
-            console.log("ぽちっとな");
-            show_page4();
-        }
-
-        function button_clicked4() {
-            console.log("ぽちっとな（あと何日）");
-            show_page5();
-        }
-
-        // --- 端末内（ローカルストレージ）への保存・読み込み処理 ---
         const STORAGE_KEY_P2 = "yakuzai_table_p2_data";
         const STORAGE_KEY = "yakuzai_table_data";
         const STORAGE_KEY_P4 = "yakuzai_table_p4_data";
         const STORAGE_KEY_HOSPITAL_DATE = "yakuzai_hospital_date";
+        const STORAGE_KEY_BANNER_CHECKED = "yakuzai_banner_checked_key";
+        const STORAGE_KEY_RECENT = "yakuzai_recent_doses";
 
-        // ページ読み込み時に保存されたデータを復元する
         function loadData() {
-            // Page 2 の読み込み
             const savedDataP2 = localStorage.getItem(STORAGE_KEY_P2);
             if (savedDataP2) {
                 const dataObjP2 = JSON.parse(savedDataP2);
                 document.querySelectorAll("#tree2 .editable-cell-p2").forEach(cell => {
                     const id = cell.getAttribute("data-id");
-                    if (dataObjP2[id] !== undefined) {
-                        cell.textContent = dataObjP2[id];
-                    }
+                    if (dataObjP2[id] !== undefined) cell.textContent = dataObjP2[id];
                 });
             }
 
-            // Page 3 の読み込み
             const savedData = localStorage.getItem(STORAGE_KEY);
             if (savedData) {
                 const dataObj = JSON.parse(savedData);
                 document.querySelectorAll("#tree3 .editable-cell").forEach(cell => {
                     const id = cell.getAttribute("data-id");
-                    if (dataObj[id] !== undefined) {
-                        cell.textContent = dataObj[id];
-                    }
+                    if (dataObj[id] !== undefined) cell.textContent = dataObj[id];
                 });
             }
 
-            // Page 4 の読み込み
             const savedDataP4 = localStorage.getItem(STORAGE_KEY_P4);
             if (savedDataP4) {
                 const dataObjP4 = JSON.parse(savedDataP4);
                 document.querySelectorAll("#tree4 .editable-cell-p4").forEach(cell => {
                     const id = cell.getAttribute("data-id");
-                    if (dataObjP4[id] !== undefined) {
-                        cell.textContent = dataObjP4[id];
-                    }
+                    if (dataObjP4[id] !== undefined) cell.textContent = dataObjP4[id];
                 });
             }
 
-            // Page 5（病院の日付）の読み込み
             const savedDate = localStorage.getItem(STORAGE_KEY_HOSPITAL_DATE);
             const dateInput = document.getElementById("hospitalDateInput");
-            if (savedDate && dateInput) {
-                dateInput.value = savedDate;
-            }
+            if (savedDate && dateInput) dateInput.value = savedDate;
+
             updateCountdown();
             updateNextDoseBanner();
+            renderRecentDoses();
         }
 
-        // 変更されたデータを保存する
         function saveDataP2() {
             const dataObjP2 = {};
             document.querySelectorAll("#tree2 .editable-cell-p2").forEach(cell => {
-                const id = cell.getAttribute("data-id");
-                dataObjP2[id] = cell.textContent;
+                dataObjP2[cell.getAttribute("data-id")] = cell.textContent;
             });
             localStorage.setItem(STORAGE_KEY_P2, JSON.stringify(dataObjP2));
         }
@@ -674,8 +707,7 @@
         function saveData() {
             const dataObj = {};
             document.querySelectorAll("#tree3 .editable-cell").forEach(cell => {
-                const id = cell.getAttribute("data-id");
-                dataObj[id] = cell.textContent;
+                dataObj[cell.getAttribute("data-id")] = cell.textContent;
             });
             localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
         }
@@ -683,8 +715,7 @@
         function saveDataP4() {
             const dataObjP4 = {};
             document.querySelectorAll("#tree4 .editable-cell-p4").forEach(cell => {
-                const id = cell.getAttribute("data-id");
-                dataObjP4[id] = cell.textContent;
+                dataObjP4[cell.getAttribute("data-id")] = cell.textContent;
             });
             localStorage.setItem(STORAGE_KEY_P4, JSON.stringify(dataObjP4));
         }
@@ -693,82 +724,129 @@
             localStorage.setItem(STORAGE_KEY_HOSPITAL_DATE, dateStr);
         }
 
+        // --- 最近の薬の履歴（最大5件）の保存・表示 ---
+        function getRecentDoses() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_RECENT);
+                const list = raw ? JSON.parse(raw) : [];
+                return Array.isArray(list) ? list : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function upsertRecentDose(key, dateStr, label, meds, checked) {
+            const list = getRecentDoses().filter(item => item.key !== key);
+            list.unshift({
+                key,
+                date: dateStr,
+                label,
+                meds,
+                checked: Boolean(checked)
+            });
+            localStorage.setItem(STORAGE_KEY_RECENT, JSON.stringify(list.slice(0, 5)));
+        }
+
+        function renderRecentDoses() {
+            const container = document.getElementById("recentDoseList");
+            if (!container) return;
+
+            const list = getRecentDoses();
+            container.innerHTML = "";
+
+            if (list.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "recent-empty";
+                empty.textContent = "まだきろくがないよ";
+                container.appendChild(empty);
+                return;
+            }
+
+            list.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "recent-item";
+
+                const info = document.createElement("div");
+                info.className = "recent-info";
+
+                const meta = document.createElement("div");
+                meta.className = "recent-meta";
+                meta.textContent = `${item.date} ${item.label}`;
+
+                const meds = document.createElement("div");
+                meds.className = "recent-meds";
+                meds.textContent = item.meds;
+
+                info.appendChild(meta);
+                info.appendChild(meds);
+
+                const status = document.createElement("div");
+                status.className = "recent-status " + (item.checked ? "done" : "pending");
+                status.textContent = item.checked ? "飲んだ" : "まだ";
+
+                row.appendChild(info);
+                row.appendChild(status);
+                container.appendChild(row);
+            });
+        }
+
         // --- 次に飲むべき薬のバナー更新 ---
-        const DOSE_ORDER = ["朝食前", "朝食後", "昼食前", "昼食後", "夕食前", "夕食後"];
-        const DAY_LABELS = ["月", "火", "水", "木", "金", "土", "日"];
-        const DAY_INDEX_MAP = { 0: 6, 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5 }; // Date.getDay() -> 月(0)..日(6)
+        const DAY_INDEX_MAP = { 0: 6, 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5 };
+        let currentBannerKey = "";
+        let currentBannerMeta = null;
+
+        function getTodayDateString(now) {
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, "0");
+            const d = String(now.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
 
         function hasAnyMedicine(tableSelector) {
             return Array.from(document.querySelectorAll(`${tableSelector} tbody td[data-id]`))
                 .some(cell => cell.textContent.trim() !== "");
         }
 
-        function getTimeSlotCandidates(hour) {
-            if (hour >= 3 && hour <= 10) {
-                return ["朝食前", "朝食後"];
-            }
-            if (hour >= 11 && hour <= 15) {
-                return ["昼食前", "昼食後"];
-            }
-            return ["夕食前", "夕食後"]; // 16〜23時、0〜2時
-        }
-
         function getRowMedicinesByDay(tableSelector, label, dayIdx) {
             const row = Array.from(document.querySelectorAll(`${tableSelector} tbody tr`))
                 .find(r => r.cells[0] && r.cells[0].textContent.trim() === label);
             if (!row) return [];
-            const cell = row.cells[dayIdx + 1]; // 0列目は時間帯ラベル
+            const cell = row.cells[dayIdx + 1];
             if (!cell) return [];
             const val = cell.textContent.trim();
             return val ? [val] : [];
         }
 
         function findNextDoseFromTable(tableSelector, startDayIdx, hour) {
-            const candidates = getTimeSlotCandidates(hour);
-            const startSlotIdx = DOSE_ORDER.indexOf(candidates[0]);
-            const orderedLabels = [
-                ...candidates,
-                ...DOSE_ORDER.filter(label => !candidates.includes(label))
-            ];
+            let todayLabels;
+            if (hour >= 3 && hour <= 10) {
+                todayLabels = ["朝食前", "朝食後", "昼食前", "昼食後", "夕食前", "夕食後"];
+            } else if (hour >= 11 && hour <= 15) {
+                todayLabels = ["昼食前", "昼食後", "夕食前", "夕食後"];
+            } else {
+                todayLabels = ["夕食前", "夕食後"];
+            }
 
-            // 1. 今日の時間帯候補から順に探す
-            for (const label of candidates) {
+            for (const label of todayLabels) {
                 const meds = getRowMedicinesByDay(tableSelector, label, startDayIdx);
                 if (meds.length > 0) {
                     return { dayIdx: startDayIdx, label, meds };
                 }
             }
-
-            // 2. 今日の残りの時間帯（または次の時間帯）から探す
-            for (let offset = 1; offset < DOSE_ORDER.length; offset++) {
-                const label = DOSE_ORDER[(startSlotIdx + offset) % DOSE_ORDER.length];
-                const meds = getRowMedicinesByDay(tableSelector, label, startDayIdx);
-                if (meds.length > 0) {
-                    return { dayIdx: startDayIdx, label, meds };
-                }
-            }
-
-            // 3. 明日以降（〜1週間後）の曜日から、最初に薬が入っているものを1つ探す
-            for (let dayOffset = 1; dayOffset < 7; dayOffset++) {
-                const dayIdx = (startDayIdx + dayOffset) % 7;
-                for (const label of orderedLabels) {
-                    const meds = getRowMedicinesByDay(tableSelector, label, dayIdx);
-                    if (meds.length > 0) {
-                        return { dayIdx, label, meds };
-                    }
-                }
-            }
-
             return null;
         }
 
         function updateNextDoseBanner() {
             const banner = document.getElementById("nextDoseBanner");
-            if (!banner) return;
+            const textEl = document.getElementById("nextDoseText");
+            const checkEl = document.getElementById("nextDoseCheck");
+            if (!banner || !textEl || !checkEl) return;
 
             const activeSelector = hasAnyMedicine("#tree3") ? "#tree3" : (hasAnyMedicine("#tree2") ? "#tree2" : null);
             if (!activeSelector) {
-                banner.textContent = "";
+                currentBannerKey = "";
+                currentBannerMeta = null;
+                textEl.textContent = "";
                 banner.classList.remove("visible");
                 return;
             }
@@ -778,15 +856,49 @@
             const next = findNextDoseFromTable(activeSelector, startDayIdx, now.getHours());
 
             if (!next) {
-                banner.textContent = "";
+                currentBannerKey = "";
+                currentBannerMeta = null;
+                textEl.textContent = "";
                 banner.classList.remove("visible");
                 return;
             }
 
-            const dayPrefix = next.dayIdx === startDayIdx ? "" : DAY_LABELS[next.dayIdx] + "曜 ";
-            banner.textContent = "次は" + dayPrefix + next.label + "（" + next.meds.join("、") + "）";
+            const dateStr = getTodayDateString(now);
+            const medsText = next.meds.join("、");
+            const bannerKey = `${dateStr}_${activeSelector}_${next.label}_${next.meds.join(",")}`;
+            currentBannerKey = bannerKey;
+            currentBannerMeta = { date: dateStr, label: next.label, meds: medsText };
+
+            const isChecked = localStorage.getItem(STORAGE_KEY_BANNER_CHECKED) === bannerKey;
+            checkEl.checked = isChecked;
+
+            // 履歴にも反映（最新5件）
+            upsertRecentDose(bannerKey, dateStr, next.label, medsText, isChecked);
+            renderRecentDoses();
+
+            if (isChecked) {
+                banner.classList.remove("visible");
+                return;
+            }
+
+            textEl.textContent = "次は" + next.label + "（" + medsText + "）";
             banner.classList.add("visible");
         }
+
+        document.getElementById("nextDoseCheck").addEventListener("change", function() {
+            const banner = document.getElementById("nextDoseBanner");
+            if (this.checked && currentBannerKey) {
+                localStorage.setItem(STORAGE_KEY_BANNER_CHECKED, currentBannerKey);
+                if (currentBannerMeta) {
+                    upsertRecentDose(currentBannerKey, currentBannerMeta.date, currentBannerMeta.label, currentBannerMeta.meds, true);
+                    renderRecentDoses();
+                }
+                if (banner) banner.classList.remove("visible");
+            } else {
+                localStorage.removeItem(STORAGE_KEY_BANNER_CHECKED);
+                updateNextDoseBanner();
+            }
+        });
 
         function updateCountdown() {
             const dateInput = document.getElementById("hospitalDateInput");
@@ -824,10 +936,8 @@
             });
         }
 
-        // 起動時にデータを読み込む
         window.addEventListener("DOMContentLoaded", loadData);
 
-        // タップ処理と入力ダイアログ
         let targetCell = null;
         let saveMode = "p3";
 
@@ -888,13 +998,9 @@
             targetCell = null;
         }
 
-        // EnterキーでOK、Escキーでキャンセル
         document.getElementById("dialogInput").addEventListener("keydown", function(e) {
-            if (e.key === "Enter") {
-                submitDialog();
-            } else if (e.key === "Escape") {
-                closeDialog();
-            }
+            if (e.key === "Enter") submitDialog();
+            else if (e.key === "Escape") closeDialog();
         });
     </script>
 </body>
