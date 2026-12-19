@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>おくすりすと3.0</title>
+    <title>おくすりすと3.5.0</title>
     <style>
         * {
             box-sizing: border-box;
@@ -127,6 +127,23 @@
             font-weight: bold;
         }
 
+        .btn-danger {
+            font-size: 15px;
+            background-color: #ff6b6b;
+            color: #ffffff;
+            border: 1px solid #d94848;
+            padding: 10px 22px;
+            cursor: pointer;
+            margin-top: 6px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-danger:active {
+            transform: translateY(1px);
+        }
+
         .table-container {
             width: 100%;
             margin-top: 15px;
@@ -241,7 +258,7 @@
             color: #031A20;
         }
 
-        /* Page6（最近の薬の履歴）のスタイル */
+        /* Page6（最近の薬）のスタイル */
         .recent-list {
             width: 92%;
             margin-top: 15px;
@@ -392,7 +409,7 @@
             <button id="my_button2" class="btn-large" onclick="button_clicked2()">じぶんでにゅうりょく</button>
             <button id="my_button3" class="btn-large" onclick="button_clicked3()">飲んではいけない薬</button>
             <button id="my_button4" class="btn-large" onclick="button_clicked4()">あと何日</button>
-            <button id="my_button5" class="btn-large" onclick="button_clicked5()">最近の薬の履歴</button>
+            <button id="my_button5" class="btn-large" onclick="button_clicked5()">最近の薬</button>
         </div>
 
         <!-- PAGE 2 -->
@@ -613,10 +630,11 @@
             <button class="btn-back" onclick="show_page1()">もどる</button>
         </div>
 
-        <!-- PAGE 6（最近の薬の履歴） -->
+        <!-- PAGE 6（最近の薬） -->
         <div id="page6" class="page">
             <div class="info-label" style="background-color: #A0EEE1; font-weight: bold;">最近5件の薬のきろく</div>
             <div id="recentDoseList" class="recent-list"></div>
+            <button class="btn-danger" onclick="clearRecentDoses()">履歴をすべて削除</button>
             <button class="btn-back" onclick="show_page1()">もどる</button>
         </div>
 
@@ -724,7 +742,7 @@
             localStorage.setItem(STORAGE_KEY_HOSPITAL_DATE, dateStr);
         }
 
-        // --- 最近の薬の履歴（最大5件）の保存・表示 ---
+        // --- 最近の薬（最大5件）の保存・表示・削除 ---
         function getRecentDoses() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_RECENT);
@@ -745,6 +763,16 @@
                 checked: Boolean(checked)
             });
             localStorage.setItem(STORAGE_KEY_RECENT, JSON.stringify(list.slice(0, 5)));
+        }
+
+        function clearRecentDoses() {
+            if (!confirm("最近の薬の履歴をすべて削除しますか？")) return;
+            localStorage.removeItem(STORAGE_KEY_RECENT);
+            localStorage.removeItem(STORAGE_KEY_BANNER_CHECKED);
+            const checkEl = document.getElementById("nextDoseCheck");
+            if (checkEl) checkEl.checked = false;
+            renderRecentDoses();
+            updateNextDoseBanner();
         }
 
         function renderRecentDoses() {
@@ -872,7 +900,6 @@
             const isChecked = localStorage.getItem(STORAGE_KEY_BANNER_CHECKED) === bannerKey;
             checkEl.checked = isChecked;
 
-            // 履歴にも反映（最新5件）
             upsertRecentDose(bannerKey, dateStr, next.label, medsText, isChecked);
             renderRecentDoses();
 
